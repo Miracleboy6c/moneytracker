@@ -17,6 +17,10 @@ frontend/dist/
 frontend/.env
 frontend/.env.local
 
+# ---- Tooling ----
+.rayu/
+.claude/
+
 # ---- Editors / OS ----
 .DS_Store
 Thumbs.db
