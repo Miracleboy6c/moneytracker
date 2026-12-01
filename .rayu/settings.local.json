@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php -v)",
+      "Bash(composer --version)",
+      "Bash(npm -v)",
+      "Bash(mysql --version)",
+      "Bash(php -m)",
+      "Bash(mysqladmin -u root ping)",
+      "Bash(git --version)",
+      "Bash(for b:*)",
+      "Bash(do command:*)",
+      "Bash(echo \"FOUND: $b\")",
+      "Bash(done)",
+      "Bash(mysql -u root -e \"SELECT VERSION\\(\\); SHOW DATABASES;\")",
+      "Bash(composer create-project:*)",
+      "Bash(npm create:*)",
+      "Bash(php artisan:*)",
+      "Bash(npm install:*)",
+      "Bash(node -e \"const p=require\\(''./node_modules/@tailwindcss/vite/package.json''\\);console.log\\(''tailwind-vite'',p.version,''peers'',JSON.stringify\\(p.peerDependencies\\)\\);const v=require\\(''./node_modules/vite/package.json''\\);console.log\\(''vite'',v.version,''engines'',JSON.stringify\\(v.engines\\)\\)\")",
+      "Bash(mysql -u root -e \"CREATE DATABASE IF NOT EXISTS moneytrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\")",
+      "Bash(mysql -u root -e \"SHOW DATABASES LIKE ''moneytrack'';\")",
+      "Bash(rm -f src/App.css src/assets/hero.png src/assets/react.svg src/assets/vite.svg)",
+      "Bash(npm run:*)"
+    ]
+  }
+}
