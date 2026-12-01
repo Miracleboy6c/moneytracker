@@ -42,8 +42,9 @@ class DemoUserSeeder extends Seeder
 
         $now = now();
 
-        // Build four months of history (current month included).
-        for ($monthsAgo = 3; $monthsAgo >= 0; $monthsAgo--) {
+        // Build six months of history (current month included) so the
+        // dashboard chart is fully populated.
+        for ($monthsAgo = 5; $monthsAgo >= 0; $monthsAgo--) {
             $month = $now->copy()->startOfMonth()->subMonthsNoOverflow($monthsAgo);
 
             // Salary on the 1st of every month.
@@ -55,14 +56,16 @@ class DemoUserSeeder extends Seeder
                 'transaction_date' => $month->copy()->day(1)->toDateString(),
             ]);
 
-            // Occasional freelance income.
+            // Occasional freelance income (never dated in the future).
             if ($monthsAgo % 2 === 0) {
+                $freelanceDay = $monthsAgo === 0 ? min(15, $now->day) : 15;
+
                 $user->transactions()->create([
                     'category_id' => $categories['Freelance']->id,
                     'amount' => fake()->randomFloat(2, 150, 600),
                     'type' => 'income',
                     'description' => 'Freelance project',
-                    'transaction_date' => $month->copy()->day(15)->toDateString(),
+                    'transaction_date' => $month->copy()->day($freelanceDay)->toDateString(),
                 ]);
             }
 

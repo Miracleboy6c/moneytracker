@@ -47,3 +47,41 @@
     outline-offset: 2px;
   }
 }
+
+/*
+  Reusable class recipes. Writing these once with @apply keeps components
+  consistent and avoids repeating the same 8 utility classes everywhere.
+*/
+@layer components {
+  .card {
+    @apply rounded-card border border-line bg-surface shadow-sm;
+  }
+
+  .card-pad {
+    @apply p-5 sm:p-6;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none;
+  }
+
+  .input-error {
+    @apply border-expense focus:border-expense;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-xs font-medium text-expense;
+  }
+
+  .table-th {
+    @apply px-4 py-3 text-left text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+
+  .table-td {
+    @apply px-4 py-3 text-sm text-ink;
+  }
+}
