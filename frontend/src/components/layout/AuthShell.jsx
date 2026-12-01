@@ -1,5 +1,7 @@
 import { Wallet } from 'lucide-react'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 export default function AuthShell({ title, subtitle, children, footer }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
@@ -32,7 +34,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
         </div>
 
         <p className="relative text-xs text-brand-200">
-          © {new Date().getFullYear()} MoneyTrack · Portfolio project
+          © {CURRENT_YEAR} MoneyTrack · Portfolio project
         </p>
       </div>
 
