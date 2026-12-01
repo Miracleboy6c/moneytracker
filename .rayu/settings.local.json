@@ -21,7 +21,9 @@
       "Bash(mysql -u root -e \"CREATE DATABASE IF NOT EXISTS moneytrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\")",
       "Bash(mysql -u root -e \"SHOW DATABASES LIKE ''moneytrack'';\")",
       "Bash(rm -f src/App.css src/assets/hero.png src/assets/react.svg src/assets/vite.svg)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(mysql -u root moneytrack -e \"SHOW CREATE TABLE transactions\\\\G\")",
+      "Bash(mysql -u root moneytrack -e \"SHOW CREATE TABLE categories\\\\G\")"
     ]
   }
 }
