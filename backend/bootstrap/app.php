@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // In production the API sits behind Vercel's proxy and Render's load
+        // balancer, so trust their X-Forwarded-* headers (correct scheme + IP).
+        $middleware->trustProxies(at: '*');
+
         // Allows the React SPA (localhost:5173) to authenticate with Sanctum
         // using the secure session cookie flow instead of API tokens.
         $middleware->statefulApi();

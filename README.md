@@ -401,47 +401,52 @@ mobile sidebar navigation.
 
 ## Deployment
 
-### Backend (e.g. Nginx + PHP-FPM)
+Production target: **React on Vercel**, **Laravel API on Render (Docker)**,
+**Postgres on Neon**. The browser only ever talks to the Vercel domain; Vercel
+proxies `/api` and `/sanctum` to Render, so Sanctum's session cookie stays
+first-party (no `SameSite=None`, no cross-site CORS).
 
-```bash
-cd backend
-composer install --no-dev --optimize-autoloader
-cp .env.example .env
-php artisan key:generate
-# .env:
-#   APP_ENV=production
-#   APP_DEBUG=false
-#   APP_URL=https://api.yourdomain.com
-#   FRONTEND_URL=https://yourdomain.com
-#   SESSION_DOMAIN=.yourdomain.com
-#   SESSION_SECURE_COOKIE=true
-#   SANCTUM_STATEFUL_DOMAINS=yourdomain.com
-#   DB_* = production credentials
-php artisan migrate --force
-php artisan config:cache && php artisan route:cache
-```
+### 1. Neon database
 
-Point the web server document root at `backend/public` and add HTTPS.
+Already provisioned. Use the **direct** (non-`-pooler`) endpoint; the
+credentials go into Render's environment variables in step 2.
 
-### Frontend
+### 2. API on Render
 
-```bash
-cd frontend
-# .env: VITE_API_URL=https://api.yourdomain.com
-npm ci
-npm run build      # outputs static files to dist/
-```
+1. Render → **New → Blueprint**, connect this repo (it reads `render.yaml`).
+2. Fill in the variables marked `sync: false`:
 
-Serve `frontend/dist` (Nginx/Netlify/Vercel) and make sure the SPA fallback rewrites all
-routes to `index.html`.
+   | Variable | Value |
+   | --- | --- |
+   | `APP_KEY` | `php artisan key:generate --show` |
+   | `APP_URL` | the Render URL, e.g. `https://moneytrack-api.onrender.com` |
+   | `FRONTEND_URL` | the Vercel URL, e.g. `https://moneytrack.vercel.app` |
+   | `SANCTUM_STATEFUL_DOMAINS` | the Vercel host only, e.g. `moneytrack.vercel.app` |
+   | `DB_HOST` / `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | Neon credentials |
+
+3. Deploy. The container runs `php artisan migrate --force` on boot; the Neon
+   schema is already seeded with the demo user.
+
+Free instances sleep after 15 minutes of inactivity, so the first request
+afterwards takes ~30–60 s.
+
+### 3. Frontend on Vercel
+
+1. Vercel → **Add New → Project** → import this repo.
+2. **Root Directory**: `frontend`. Framework preset: Vite.
+   Build command `npm run build`, output directory `dist`.
+3. In `frontend/vercel.json`, replace `REPLACE-WITH-RENDER-URL` with the Render
+   URL from step 2 (no trailing slash), then deploy.
+4. Do **not** set `VITE_API_URL` — production builds call the API on the same
+   origin through the rewrites.
 
 ### Checklist
 
-- [ ] `APP_DEBUG=false`
-- [ ] `SESSION_SECURE_COOKIE=true` behind HTTPS
-- [ ] `SANCTUM_STATEFUL_DOMAINS` = your real frontend host
-- [ ] CORS `FRONTEND_URL` = your real frontend host
-- [ ] Never commit `.env`
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`
+- [ ] `SESSION_SECURE_COOKIE=true`, `SESSION_DOMAIN` unset (host-only cookie)
+- [ ] `SANCTUM_STATEFUL_DOMAINS` = Vercel host, `FRONTEND_URL` = Vercel origin
+- [ ] `frontend/vercel.json` rewrites point at the live Render URL
+- [ ] Never commit `.env` (only `.env.example`)
 
 ---
 

@@ -1,7 +1,11 @@
 import axios from 'axios'
 
 // Where the Laravel API lives. Override with VITE_API_URL in frontend/.env.
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001'
+// In production the app calls the API on its own origin: Vercel proxies
+// /api and /sanctum to the Render API (see frontend/vercel.json), which keeps
+// the session cookie first-party so Sanctum works without SameSite=None.
+const configuredUrl = import.meta.env.VITE_API_URL
+export const API_URL = configuredUrl ?? (import.meta.env.PROD ? '' : 'http://localhost:8001')
 
 /**
  * Shared Axios instance for every API call.
