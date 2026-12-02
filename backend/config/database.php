@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Neon endpoint ID for clients whose libpq lacks SNI support.
+            'neon_endpoint' => env('DB_NEON_ENDPOINT'),
         ],
 
         'sqlsrv' => [
