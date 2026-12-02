@@ -1,0 +1,71 @@
+name: Docker image
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/docker.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/docker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t moneytrack-api:ci ./backend
+
+      # Composer only requires these, but Neon/Postgres needs pdo_pgsql at runtime.
+      - name: Required PHP extensions are compiled in
+        run: |
+          docker run --rm moneytrack-api:ci php -m > modules.txt
+          for ext in pdo_pgsql pgsql mbstring openssl tokenizer; do
+            grep -qi "^${ext}$" modules.txt || { echo "missing extension: $ext"; exit 1; }
+            echo "ok: $ext"
+          done
+
+      - name: Laravel boots inside the image
+        run: docker run --rm moneytrack-api:ci php artisan --version
+
+      - name: Apache configuration is valid
+        run: docker run --rm moneytrack-api:ci apache2ctl -t
+
+      # Boot the container the same way Render does (without the DB migration
+      # step, which needs live Neon credentials) and hit Laravel's health route.
+      - name: Serves /up over HTTP
+        run: |
+          KEY=$(docker run --rm moneytrack-api:ci php -r 'echo "base64:".base64_encode(random_bytes(32));')
+          docker run -d --name api -p 8080:80 \
+            -e APP_KEY="$KEY" \
+            -e APP_ENV=production \
+            -e APP_DEBUG=false \
+            -e LOG_CHANNEL=stderr \
+            moneytrack-api:ci apache2-foreground
+
+          code=000
+          for _ in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up || true)
+            [ "$code" = "200" ] && break
+            sleep 2
+          done
+          echo "GET /up -> $code"
+          docker logs api || true
+          [ "$code" = "200" ]
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs api || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f api || true
