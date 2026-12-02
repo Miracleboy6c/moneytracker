@@ -25,14 +25,20 @@ jobs:
       - name: Build image
         run: docker build -t moneytrack-api:ci ./backend
 
-      # Composer only requires these, but Neon/Postgres needs pdo_pgsql at runtime.
+      # Laravel needs mbstring/openssl/tokenizer; Neon needs pdo_pgsql.
       - name: Required PHP extensions are compiled in
         run: |
           docker run --rm moneytrack-api:ci php -m > modules.txt
-          for ext in pdo_pgsql pgsql mbstring openssl tokenizer; do
-            grep -qi "^${ext}$" modules.txt || { echo "missing extension: $ext"; exit 1; }
-            echo "ok: $ext"
+          missing=0
+          for ext in pdo_pgsql mbstring openssl tokenizer session ctype; do
+            if grep -qi "^${ext}$" modules.txt; then
+              echo "ok: $ext"
+            else
+              echo "MISSING: $ext"
+              missing=1
+            fi
           done
+          [ "$missing" = "0" ] || { echo '--- php -m ---'; cat modules.txt; exit 1; }
 
       - name: Laravel boots inside the image
         run: docker run --rm moneytrack-api:ci php artisan --version
